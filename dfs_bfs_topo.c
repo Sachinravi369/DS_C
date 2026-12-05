@@ -1,48 +1,56 @@
 #include <stdio.h>
-#include <stdlib.h>
 
 #define MAX 20
 
-typedef struct Node {
-    int vertex;
-    struct Node *next;
-} Node;
-
 int V;
-Node *adj[MAX] = {NULL};
-
-Node *createNode(int v) {
-    Node *newNode = (Node *)malloc(sizeof(Node));
-    if (!newNode) {
-        printf("Memory allocation failed\n");
-        exit(1);
-    }
-    newNode->vertex = v;
-    newNode->next = NULL;
-    return newNode;
-}
+int adj[MAX][MAX] = {0};
 
 void addDirectedEdge(int u, int v) {
-    Node *newNode = createNode(v);
-    newNode->next = adj[u];
-    adj[u] = newNode;
+    adj[u][v] = 1;
 }
 
-void dfsUtil(int v, int visited[]) {
+/* Recursive DFS */
+void dfsRecursiveUtil(int v, int visited[]) {
     visited[v] = 1;
     printf("%d ", v);
 
-    for (Node *curr = adj[v]; curr != NULL; curr = curr->next) {
-        if (!visited[curr->vertex]) {
-            dfsUtil(curr->vertex, visited);
+    for (int i = 0; i < V; i++) {
+        if (adj[v][i] && !visited[i]) {
+            dfsRecursiveUtil(i, visited);
         }
     }
 }
 
-void dfs(int start) {
+void dfsRecursive(int start) {
     int visited[MAX] = {0};
-    printf("DFS (%d): ", start);
-    dfsUtil(start, visited);
+    printf("DFS Recursive (%d): ", start);
+    dfsRecursiveUtil(start, visited);
+    printf("\n");
+}
+
+/* Iterative DFS using an explicit stack */
+void dfsIterative(int start) {
+    int visited[MAX] = {0};
+    int stack[MAX], top = -1;
+
+    stack[++top] = start;
+    printf("DFS Iterative (%d): ", start);
+
+    while (top >= 0) {
+        int v = stack[top--];
+
+        if (visited[v]) {
+            continue;
+        }
+        visited[v] = 1;
+        printf("%d ", v);
+
+        for (int i = 0; i < V; i++) {
+            if (adj[v][i] && !visited[i]) {
+                stack[++top] = i;
+            }
+        }
+    }
     printf("\n");
 }
 
@@ -58,10 +66,10 @@ void bfs(int start) {
         int v = queue[front++];
         printf("%d ", v);
 
-        for (Node *curr = adj[v]; curr != NULL; curr = curr->next) {
-            if (!visited[curr->vertex]) {
-                visited[curr->vertex] = 1;
-                queue[rear++] = curr->vertex;
+        for (int i = 0; i < V; i++) {
+            if (adj[v][i] && !visited[i]) {
+                visited[i] = 1;
+                queue[rear++] = i;
             }
         }
     }
@@ -72,8 +80,10 @@ void bfs(int start) {
 void topologicalSortKahn(void) {
     int inDegree[MAX] = {0};
     for (int u = 0; u < V; u++) {
-        for (Node *curr = adj[u]; curr != NULL; curr = curr->next) {
-            inDegree[curr->vertex]++;
+        for (int v = 0; v < V; v++) {
+            if (adj[u][v]) {
+                inDegree[v]++;
+            }
         }
     }
 
@@ -89,11 +99,12 @@ void topologicalSortKahn(void) {
         int u = queue[front++];
         topo[idx++] = u;
 
-        for (Node *curr = adj[u]; curr != NULL; curr = curr->next) {
-            int v = curr->vertex;
-            inDegree[v]--;
-            if (inDegree[v] == 0) {
-                queue[rear++] = v;
+        for (int v = 0; v < V; v++) {
+            if (adj[u][v]) {
+                inDegree[v]--;
+                if (inDegree[v] == 0) {
+                    queue[rear++] = v;
+                }
             }
         }
     }
@@ -108,18 +119,6 @@ void topologicalSortKahn(void) {
         printf("%d ", topo[i]);
     }
     printf("\n");
-}
-
-void freeGraph(void) {
-    for (int i = 0; i < V; i++) {
-        Node *curr = adj[i];
-        while (curr != NULL) {
-            Node *next = curr->next;
-            free(curr);
-            curr = next;
-        }
-        adj[i] = NULL;
-    }
 }
 
 int main(void) {
@@ -148,12 +147,12 @@ int main(void) {
     printf("Enter start vertex for DFS/BFS (0 to %d): ", V - 1);
     scanf("%d", &start);
     if (start >= 0 && start < V) {
-        dfs(start);
+        dfsRecursive(start);
+        dfsIterative(start);
         bfs(start);
     }
 
     topologicalSortKahn();
 
-    freeGraph();
     return 0;
 }
