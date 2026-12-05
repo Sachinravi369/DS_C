@@ -16,22 +16,19 @@ void dfs(int v) {
     }
 }
 
-void bfs(int start) {
-    int queue[MAX], front = 0, rear = 0;
+void displayMatrix() {
+    printf("\nAdjacency Matrix:\n   ");
+    for (int i = 0; i < n; i++) {
+        printf("%2d ", i);
+    }
+    printf("\n");
 
-    visited[start] = 1;
-    queue[rear++] = start;
-
-    while (front < rear) {
-        int v = queue[front++];
-        printf("%d ", v);
-
-        for (int i = 0; i < n; i++) {
-            if (adj[v][i] == 1 && !visited[i]) {
-                visited[i] = 1;
-                queue[rear++] = i;
-            }
+    for (int i = 0; i < n; i++) {
+        printf("%2d ", i);
+        for (int j = 0; j < n; j++) {
+            printf("%2d ", adj[i][j]);
         }
+        printf("\n");
     }
 }
 
@@ -53,20 +50,18 @@ int main() {
         }
     }
 
-    printf("Enter starting vertex (0 to %d): ", n - 1);
+    displayMatrix();
+
+    printf("\nEnter starting vertex (0 to %d): ", n - 1);
     scanf("%d", &start);
 
-    printf("DFS Traversal: ");
-    dfs(start);
-
-    /* Reset visited array before running BFS */
-    for (int i = 0; i < n; i++) {
-        visited[i] = 0;
+    if (start >= 0 && start < n) {
+        printf("DFS Traversal: ");
+        dfs(start);
+        printf("\n");
+    } else {
+        printf("Invalid starting vertex.\n");
     }
-
-    printf("\nBFS Traversal: ");
-    bfs(start);
-    printf("\n");
 
     return 0;
 }

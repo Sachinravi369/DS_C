@@ -34,6 +34,17 @@ void addEdge(int u, int v) {
     adj[v] = newNode;
 }
 
+void displayAdjList(void) {
+    printf("\nAdjacency List:\n");
+    for (int i = 0; i < n; i++) {
+        printf("%d:", i);
+        for (Node *temp = adj[i]; temp != NULL; temp = temp->next) {
+            printf(" -> %d", temp->vertex);
+        }
+        printf(" -> NULL\n");
+    }
+}
+
 void dfs(int v) {
     visited[v] = 1;
     printf("%d ", v);
@@ -42,31 +53,6 @@ void dfs(int v) {
         if (!visited[temp->vertex]) {
             dfs(temp->vertex);
         }
-    }
-}
-
-void bfs(int start) {
-    int queue[MAX], front = 0, rear = 0;
-
-    visited[start] = 1;
-    queue[rear++] = start;
-
-    while (front < rear) {
-        int v = queue[front++];
-        printf("%d ", v);
-
-        for (Node *temp = adj[v]; temp != NULL; temp = temp->next) {
-            if (!visited[temp->vertex]) {
-                visited[temp->vertex] = 1;
-                queue[rear++] = temp->vertex;
-            }
-        }
-    }
-}
-
-void resetVisited(void) {
-    for (int i = 0; i < n; i++) {
-        visited[i] = 0;
     }
 }
 
@@ -111,7 +97,9 @@ int main(void) {
         }
     }
 
-    printf("Enter starting vertex (0 to %d): ", n - 1);
+    displayAdjList();
+
+    printf("\nEnter starting vertex (0 to %d): ", n - 1);
     if (scanf("%d", &start) != 1 || start < 0 || start >= n) {
         printf("Invalid starting vertex.\n");
         freeGraph();
@@ -120,11 +108,6 @@ int main(void) {
 
     printf("DFS Traversal: ");
     dfs(start);
-
-    resetVisited();
-
-    printf("\nBFS Traversal: ");
-    bfs(start);
     printf("\n");
 
     freeGraph();
